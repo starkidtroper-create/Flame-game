@@ -1,0 +1,366 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TikTok Огоньки — Кликер</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090d;
+      color: #f4f4f7;
+      overflow: hidden;
+    }
+    .tiktok-gradient-text {
+      background: linear-gradient(90deg, #25F4EE 0%, #ffffff 45%, #FE2C55 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: rgba(20, 20, 28, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .fever-badge {
+      animation: pulseGlow 0.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#09090d] text-zinc-100 flex justify-center">
+
+  <!-- Compact App Shell -->
+  <div class="w-full max-w-lg h-[100dvh] flex flex-col px-2.5 sm:px-4 py-2 gap-2 overflow-hidden">
+
+    <!-- Top Header with Settings Button -->
+    <header class="glass-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#25F4EE] via-[#FF7A00] to-[#FE2C55] flex items-center justify-center text-base shadow shrink-0">
+          🔥
+        </div>
+        <div class="min-w-0">
+          <h1 id="appTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate tiktok-gradient-text">
+            TikTok Огоньки
+          </h1>
+          <p class="text-[10px] text-zinc-400 truncate" id="tierSubtitle">Уровень 1 (x1.0) · Жёлтый огонёк</p>
+        </div>
+      </div>
+
+      <button id="settingsModalBtn" type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 border border-white/10 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+        <span>⚙️</span>
+        <span id="settingsBtnLabel">Настройки</span>
+      </button>
+    </header>
+
+    <!-- Stats + Bonus Combo Scale -->
+    <section class="glass-card rounded-2xl px-3 py-2.5 shrink-0 flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-3">
+          <div>
+            <div id="sparksTitleLabel" class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Искры</div>
+            <div class="flex items-baseline gap-1">
+              <span id="scoreDisplay" class="text-xl sm:text-2xl font-black tracking-tight text-white">0</span>
+              <span class="text-sm">✨</span>
+            </div>
+          </div>
+          <div class="pl-3 border-l border-white/10">
+            <div id="coinsTitleLabel" class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Монеты</div>
+            <div class="flex items-baseline gap-1">
+              <span id="coinsDisplay" class="text-lg sm:text-xl font-black tracking-tight text-amber-400">0</span>
+              <span class="text-sm">🪙</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-[10px] text-zinc-400 mt-1 flex items-center gap-2.5 flex-wrap">
+          <span><span id="perClickLabel">Клик</span>: <strong id="cpcDisplay" class="text-[#25F4EE]">1 ✨</strong></span>
+          <span><span id="perSecLabel">Сек</span>: <strong id="cpsDisplay" class="text-[#FE2C55]">0 ✨</strong></span>
+          <span id="bonfireBonusBadge" class="hidden text-orange-300 font-bold">🔥 x1</span>
+          <span id="eventBonusBadge" class="hidden text-pink-300 font-bold">+0%</span>
+          <span id="prestigeBadge" class="hidden text-purple-300 font-bold">x1.00</span>
+        </div>
+      </div>
+
+      <!-- Visible Bonus / Combo Scale -->
+      <div class="w-36 sm:w-44 bg-black/45 rounded-xl p-2 border border-white/5 shrink-0">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span id="bonusScaleLabel" class="text-zinc-400 font-semibold">Шкала бонуса</span>
+          <span id="comboMultiplier" class="font-extrabold text-amber-400">x1.0</span>
+        </div>
+        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="comboBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#25F4EE] via-amber-400 to-[#FE2C55] transition-all duration-100"></div>
+        </div>
+        <div id="feverStatus" class="text-[10px] text-zinc-500 mt-1 text-right truncate">Кликай быстрее!</div>
+      </div>
+    </section>
+
+    <!-- Main Flame Stage -->
+    <section class="glass-card rounded-3xl p-2.5 sm:p-3 flex-1 min-h-0 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div id="currentTierName" class="text-xs sm:text-sm font-extrabold text-yellow-300 truncate">💛 Ур. 1 · Жёлтый огонёк</div>
+          <div id="nextTierProgressText" class="text-[10px] text-zinc-400 truncate">След.: Красный (x1.25)</div>
+        </div>
+        <button id="upgradeFlameBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center gap-1 cursor-pointer bg-gradient-to-r from-amber-500 to-[#FE2C55] text-white shadow shrink-0">
+          ⬆️ Прокачать: <span id="upgradeFlameCost">25.0K ✨</span>
+        </button>
+      </div>
+
+      <!-- Color / Skin Switcher -->
+      <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5 shrink-0" id="skinSelectorBar"></div>
+
+      <!-- Interactive Canvas -->
+      <div id="canvasWrapper" class="relative flex-1 min-h-[160px] w-full rounded-2xl bg-[#07070b] border border-white/5 overflow-hidden cursor-pointer touch-manipulation">
+        <canvas id="flameCanvas" class="w-full h-full block"></canvas>
+
+        <div id="boostBanner" class="hidden absolute top-2 left-2 right-2 z-10 px-2.5 py-1 rounded-xl bg-black/75 border border-[#25F4EE]/40 text-[11px] font-semibold text-center text-[#25F4EE] backdrop-blur-sm">
+          ⚡ <span id="boostLabelText">Буст</span> · <span id="boostTimerText">15</span><span id="secShortLabel">с</span>
+        </div>
+
+        <button id="bonusFlyerBtn" type="button"
+          class="hidden absolute z-20 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-[#FE2C55] to-[#FF9500] text-white text-xs font-extrabold shadow-lg border border-white/30 cursor-pointer hover:scale-105 active:scale-95 transition">
+          🎬 <span id="flyerCatchLabel">Эдит!</span> +<span id="bonusFlyerAmount">25</span> ✨
+        </button>
+
+        <button id="randomEventBtn" type="button"
+          class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white text-xs font-extrabold shadow-xl border border-white/40 cursor-pointer hover:scale-105 active:scale-95 transition animate-bounce whitespace-nowrap">
+          🎉 Событие!
+        </button>
+
+        <div class="pointer-events-none absolute bottom-2 inset-x-0 flex justify-center">
+          <span id="tapHintText" class="px-2.5 py-0.5 rounded-full bg-black/55 border border-white/10 text-[10px] text-zinc-300 backdrop-blur-sm">
+            Тапай по огоньку или жми Пробел
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Mini Stats Strip -->
+    <section class="grid grid-cols-3 gap-2 shrink-0">
+      <div class="glass-card rounded-xl py-1.5 px-2 text-center">
+        <div id="statClicksLabel" class="text-[10px] text-zinc-400">Клики</div>
+        <div id="totalClicksDisplay" class="text-xs sm:text-sm font-extrabold text-white">0</div>
+      </div>
+      <div class="glass-card rounded-xl py-1.5 px-2 text-center">
+        <div id="statTotalLabel" class="text-[10px] text-zinc-400">Всего искр</div>
+        <div id="totalEarnedDisplay" class="text-xs sm:text-sm font-extrabold text-amber-400">0</div>
+      </div>
+      <div class="glass-card rounded-xl py-1.5 px-2 text-center">
+        <div id="statAchLabel" class="text-[10px] text-zinc-400">Ачивки</div>
+        <div id="achievementsCountDisplay" class="text-xs sm:text-sm font-extrabold text-[#25F4EE]">0 / 13</div>
+      </div>
+    </section>
+
+    <!-- Bottom Dock Navigation -->
+    <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-6 gap-1 shrink-0">
+      <button id="tabClicks" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>👆</span><span id="navClicksLabel">Тапы</span>
+      </button>
+      <button id="tabAuto" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>👥</span><span id="navAutoLabel">Друзья</span>
+      </button>
+      <button id="tabWardrobe" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>👕</span><span id="navWardrobeLabel">Вещи</span>
+      </button>
+      <button id="tabEvents" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>🎉</span><span id="navEventsLabel">Ивенты</span>
+      </button>
+      <button id="tabGames" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>🎮</span><span id="navGamesLabel">Игры</span>
+      </button>
+      <button id="tabMeta" type="button"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/5 hover:bg-white/10 text-zinc-200 flex flex-col items-center gap-0.5">
+        <span>🏆</span><span id="navMetaLabel">Бонусы</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Separate Closable Menu Modal -->
+  <div id="menuModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="menuSheet" class="glass-card w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-white/15 shadow-2xl flex flex-col max-h-[82dvh]">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 id="menuModalTitle" class="text-base font-extrabold text-white">Магазин</h2>
+          <p class="text-[11px] text-zinc-400">
+            <span id="modalBalanceLabel">Баланс</span>: <strong id="modalSparksBalance" class="text-white">0 ✨</strong> · <strong id="modalCoinsBalance" class="text-amber-400">0 🪙</strong>
+          </p>
+        </div>
+        <button id="closeMenuBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-rose-500/30 text-white transition cursor-pointer">
+          ✕ Закрыть
+        </button>
+      </div>
+      <div id="shopContainer" class="p-3.5 overflow-y-auto custom-scroll space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Language, Sound Mute, Reset) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 border border-white/15 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="settingsTitle" class="text-lg font-extrabold text-white">⚙️ Настройки</h2>
+        <button id="closeSettingsBtn" type="button"
+          class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Language Selector -->
+      <div>
+        <div id="langSectionLabel" class="text-xs font-bold text-zinc-400 mb-2">Язык / Language / Мова</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-lang="ru" class="lang-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">🇷🇺 Рус</button>
+          <button type="button" data-lang="en" class="lang-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">🇬🇧 Eng</button>
+          <button type="button" data-lang="uk" class="lang-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">🇺🇦 Укр</button>
+        </div>
+      </div>
+
+      <!-- Sound Toggle (Moved here) -->
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span id="soundIcon" class="text-lg">🔊</span>
+          <div>
+            <div id="soundSettingTitle" class="text-xs font-bold text-white">Звуковые эффекты</div>
+            <div id="soundSettingDesc" class="text-[10px] text-zinc-400">Включены</div>
+          </div>
+        </div>
+        <button id="soundToggleBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-white/10 hover:bg-white/20 text-white">
+          Без звука
+        </button>
+      </div>
+
+      <!-- Promo Codes Button -->
+      <button id="openPromoModalBtn" type="button"
+        class="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-emerald-500/20 to-[#25F4EE]/20 hover:from-emerald-500/30 hover:to-[#25F4EE]/30 border border-emerald-400/35 text-emerald-200 transition flex items-center justify-between cursor-pointer">
+        <span>🎁 <span id="promoBtnText">Промокоды</span></span>
+        <span class="text-[11px] opacity-80">→</span>
+      </button>
+
+      <!-- Reset Progress Button (Moved here) -->
+      <div class="pt-1 border-t border-white/10">
+        <button id="resetModalBtn" type="button"
+          class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 transition cursor-pointer">
+          🗑️ Сбросить прогресс
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bonfire Mini-Game Fullscreen Modal -->
+  <div id="bonfireGameModal" class="hidden fixed inset-0 z-50 bg-[#05050a] flex flex-col">
+    <div class="px-3 py-2.5 border-b border-white/10 bg-black/70 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <h2 id="mgTitle" class="text-sm font-extrabold text-white truncate">🔥 Костёр до космоса</h2>
+        <div class="flex items-center gap-2 text-[11px] text-zinc-300">
+          <span id="mgLevelBadge" class="font-bold text-yellow-300">💛 Жёлтый (0-100)</span>
+          <span>·</span>
+          <span id="mgScoreText" class="font-extrabold text-white">0 / 1000</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="mgMultBadge" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-amber-500/20 text-amber-300">✨ x1</span>
+        <span id="mgWeatherBadge" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/10 text-zinc-200">☀️ Тихо</span>
+        <button id="mgRestartBtn" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          🔄
+        </button>
+        <button id="closeBonfireGameBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1.5 bg-zinc-900 shrink-0">
+      <div id="mgProgressBar" class="h-full w-0 bg-gradient-to-r from-yellow-400 via-rose-500 to-teal-300 transition-all duration-150"></div>
+    </div>
+    <div id="mgCanvasWrap" class="relative flex-1 min-h-0 w-full overflow-hidden cursor-pointer touch-manipulation">
+      <canvas id="mgCanvas" class="w-full h-full block"></canvas>
+      <div class="pointer-events-none absolute bottom-3 inset-x-0 flex justify-center px-3">
+        <span id="mgHint" class="px-3 py-1 rounded-full bg-black/65 border border-white/15 text-[11px] text-zinc-200 backdrop-blur-sm text-center">
+          Ищи и нажимай на уголь 🪨 по всей карте, чтобы разжечь костёр до космоса!
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fiery Air Defense (Огненное ППО) Fullscreen Modal -->
+  <div id="ppoGameModal" class="hidden fixed inset-0 z-50 bg-[#050711] flex flex-col">
+    <div class="px-3 py-2 border-b border-white/10 bg-black/75 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <h2 id="ppoTitle" class="text-sm font-extrabold text-white truncate">🛡️ Огненное ППО</h2>
+        <div class="flex items-center gap-2.5 text-[11px] text-zinc-300">
+          <span id="ppoHpText" class="font-bold text-emerald-400">🏠 1/1 HP</span>
+          <span id="ppoScoreText" class="font-bold text-amber-300">⚡ 0</span>
+          <span id="ppoWaveText" class="text-zinc-400">Сбито: 0</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="ppoUpgradeHouseBtn" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-amber-500 to-[#FE2C55] text-white cursor-pointer">
+          🏠 Ур.2 (15 ⚡)
+        </button>
+        <button id="ppoRestartBtn" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          🔄
+        </button>
+        <button id="closePpoGameBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="ppoCanvasWrap" class="relative flex-1 min-h-0 w-full overflow-hidden cursor-crosshair touch-manipulation">
+      <canvas id="ppoCanvas" class="w-full h-full block"></canvas>
+
+      <!-- Game Over Overlay -->
+      <div id="ppoGameOverOverlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+        <div class="glass-card rounded-3xl max-w-xs w-full p-5 border border-white/15 text-center space-y-3">
+          <div class="text-3xl">💥</div>
+          <h3 id="ppoOverTitle" class="text-lg font-black text-white">Дом разрушен!</h3>
+          <p id="ppoOverStats" class="text-xs text-zinc-300">Сбито целей: 0</p>
+          <button id="ppoPlayAgainBtn" type="button"
+            class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#25F4EE] to-[#FE2C55] text-white cursor-pointer">
+            Играть снова
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Ammo Selector (5 Flame Colors from Chimney) -->
+    <div class="px-2 py-2 border-t border-white/10 bg-black/80 grid grid-cols-5 gap-1.5 shrink-0" id="ppoAmmoBar">
+      <button type="button" data-ammo="yellow" cl
